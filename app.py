@@ -4,6 +4,14 @@ import sys
 # Auto-runner: jika dijalankan dengan 'py app.py' atau 'python app.py', otomatis aktifkan server Streamlit!
 from streamlit.runtime.scriptrunner import get_script_run_ctx
 if get_script_run_ctx() is None:
+    # Pastikan credentials.toml tersedia agar Streamlit tidak meminta input email saat pertama kali dijalankan
+    st_dir = os.path.join(os.path.expanduser("~"), ".streamlit")
+    cred_file = os.path.join(st_dir, "credentials.toml")
+    if not os.path.exists(cred_file):
+        os.makedirs(st_dir, exist_ok=True)
+        with open(cred_file, "w", encoding="utf-8") as f:
+            f.write('[general]\nemail = ""\n')
+
     from streamlit.web import cli as stcli
     sys.argv = ["streamlit", "run", os.path.abspath(__file__)]
     sys.exit(stcli.main())
